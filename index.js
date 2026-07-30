@@ -1,4 +1,4 @@
-console.log("Hello vikas singh svsv rathore");
+console.log("Hello vikas singh rathore");
 // var a = 89;
 // console.log("a="+a);
 // var a = 78;
