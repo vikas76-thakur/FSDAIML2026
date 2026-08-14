@@ -52,3 +52,26 @@ console.log("Hello vikas singh rathore");
 //     }
 // }
 // loginVerification("ptomer40","1234556",login);
+const employee={
+    empId:2,
+    name:"Ram",
+    designation:"java Developer",
+    techstack : [{ 
+        plang:"Java",
+        server:"apache Tomcat",
+        database : "mysql",
+        database2:"mongodb",
+    },
+    { 
+        plang:"python",
+        server:'Django',
+        database : "mysql",
+        database2:"mongodb"
+    },
+    { 
+        plang:"React",
+        server:'Node Server',
+        database : "mysql",
+        database2:"mongodb"
+    }]
+}

@@ -1,13 +1,168 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8">
+  <title>Student Dropout Prediction</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      background: linear-gradient(to right, #1e3c72, #2a5298);
+      color: #333;
+      font-family: 'Segoe UI', sans-serif;
+    }
+    .card {
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    .result-box {
+      margin-top: 20px;
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+    }
+    .low-risk { background: #d4edda; color: #155724; }
+    .moderate-risk { background: #fff3cd; color: #856404; }
+    .high-risk { background: #f8d7da; color: #721c24; }
+    .advice-box {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 8px;
+      background: #f8f9fa;
+    }
+  </style>
 </head>
 <body>
-    <!-- <script src ="./index.js"></script> -->
+  <div class="container py-5">
+    <h1 class="text-center text-white mb-4">
+      <i class="fas fa-graduation-cap"></i> Student Dropout Prediction (Class 10 & 12)
+    </h1>
+    
+    <div class="card p-4">
+      <form id="dropoutForm" onsubmit="event.preventDefault(); predictDropout();">
+        <div class="mb-3">
+          <label class="form-label">Average Marks (%)</label>
+          <input type="number" class="form-control" id="marks" placeholder="Enter marks"
+                 required min="0" max="100">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Attendance (%)</label>
+          <input type="number" class="form-control" id="attendance" placeholder="Enter attendance"
+                 required min="0" max="100">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Family Income (Monthly ₹)</label>
+          <input type="number" class="form-control" id="familyIncome" placeholder="Enter income"
+                 required min="0">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Rural Area?</label>
+          <select class="form-select" id="rural" required>
+            <option value="" disabled selected>Select option</option>
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">
+          <i class="fas fa-chart-line"></i> Predict
+        </button>
+      </form>
 
-    <h2> IT'S Meeee</h2>
+      <!-- Result -->
+      <div id="result" class="result-box"></div>
+
+      <!-- Chart -->
+      <canvas id="riskChart" class="mt-4"></canvas>
+
+      <!-- Consultant Advice -->
+      <div id="advice" class="advice-box"></div>
+    </div>
+  </div>
+
+  <script>
+    let chartInstance;
+
+    function predictDropout() {
+      let marks = parseFloat(document.getElementById("marks").value);
+      let attendance = parseFloat(document.getElementById("attendance").value);
+      let income = parseFloat(document.getElementById("familyIncome").value);
+      let rural = document.getElementById("rural").value;
+
+      let riskScore = 0;
+      let factors = { Marks: 0, Attendance: 0, Income: 0, Rural: 0 };
+
+      if (marks < 40) { riskScore += 2; factors.Marks = 2; }
+      if (attendance < 60) { riskScore += 2; factors.Attendance = 2; }
+      if (income < 10000) { riskScore += 1; factors.Income = 1; }
+      if (rural === "yes") { riskScore += 1; factors.Rural = 1; }
+
+      let resultBox = document.getElementById("result");
+      if (riskScore >= 4) {
+        resultBox.className = "result-box high-risk";
+        resultBox.innerHTML = "⚠️ High Risk: Student likely to drop out.";
+      } else if (riskScore >= 2) {
+        resultBox.className = "result-box moderate-risk";
+        resultBox.innerHTML = "⚠️ Moderate Risk: Needs intervention.";
+      } else {
+        resultBox.className = "result-box low-risk";
+        resultBox.innerHTML = "✅ Low Risk: Student likely to continue.";
+      }
+
+      // Chart.js visualization
+      const ctx = document.getElementById('riskChart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: Object.keys(factors),
+          datasets: [{
+            label: 'Risk Contribution',
+            data: Object.values(factors),
+            backgroundColor: ['#007bff', '#ffc107', '#28a745', '#dc3545']
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            title: {
+              display: true,
+              text: 'Dropout Risk Factors Contribution'
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 2
+            }
+          }
+        }
+      });
+
+      // Consultant advice based on conditions
+      let adviceText = "<h5>🎯 Suggested Interventions:</h5><ul>";
+      if (income < 10000) {
+        adviceText += "<li>💰 Consider applying for <b>education loans</b> or government scholarships (e.g., National Scholarship Portal).</li>";
+      }
+      if (marks < 40) {
+        adviceText += "<li>📚 Enroll in <b>free online courses</b> (Coursera, Khan Academy, SWAYAM India) to strengthen weak subjects.</li>";
+      }
+      if (attendance < 60) {
+        adviceText += "<li>🕒 Improve <b>attendance</b> by setting study schedules and seeking counseling support.</li>";
+      }
+      if (rural === "yes") {
+        adviceText += "<li>🌐 Explore <b>digital learning platforms</b> and community centers for better access to resources.</li>";
+      }
+      adviceText += "</ul>";
+
+      document.getElementById("advice").innerHTML = adviceText;
+    }
+  </script>
 </body>
-</html> 
+</html>
+
+
+
+    
